@@ -87,7 +87,7 @@ async function connectW(){
   if(!window.ethereum){toast('Install OKX Wallet or MetaMask first.');return false}
   try{const a=await window.ethereum.request({method:'eth_requestAccounts'});acct=a[0];
     if(!(await onX())){toast('Switch your wallet to X Layer testnet (chain 1952).');acct=null;return false}
-    $('#wb').textContent=short(acct);await loadIds();refreshOC();return true}
+    $('#wb').textContent=short(acct);try{await loadIds()}catch(e){$('#oc').textContent='Could not read the contract: '+String(e.shortMessage||e.message||'unknown error').slice(0,160);return true}refreshOC();return true}
   catch(e){toast('Connection cancelled or failed.');return false}
 }
 async function setup(){const c=await ctr(true);for(const ch of C){if(ids[ch.title]!==undefined)continue;toast('Creating: '+ch.title+' (confirm in wallet)');const tx=await c.createChallenge(ch.title,names(ch).length,specTable(ch),0);await tx.wait();await loadIds()}refreshOC();toast('Challenges are ready.')}
@@ -95,9 +95,9 @@ async function refreshOC(){
   const box=$('#oc');if(!acct){box.textContent='Connect your wallet to read the contract.';return}
   try{const c=await ctr(false),id=ids[cur.title];
     if(id===undefined){box.innerHTML='This challenge is not on the contract yet. <button class="alt" id="setup">Create the challenges</button>';$('#setup').onclick=()=>setup().catch(e=>toast('Setup failed: '+(e.shortMessage||'cancelled')));return}
-    const r=await c.challenges(id),ev=await c.queryFilter(c.filters.Solved(id),FROM),who=new Set(ev.map(e=>e.args.player));
-    box.innerHTML=(Number(r.bestGates)?'Best: <b>'+r.bestGates+' gates</b> by '+short(r.bestPlayer):'No solution yet. Be the first.')+'<br>Solved by '+who.size+' player(s), '+ev.length+' submission(s).';
-  }catch(e){box.textContent='Could not read the contract. Check that your wallet is on X Layer testnet (1952).'}
+    const r=await c.challenges(id);let ev=[],ok=true;try{ev=await c.queryFilter(c.filters.Solved(id),FROM)}catch(e1){try{const hi=await new ethers.BrowserProvider(window.ethereum).getBlockNumber();for(let s=FROM;s<=hi;s+=5000){ev=ev.concat(await c.queryFilter(c.filters.Solved(id),s,Math.min(s+4999,hi)))}}catch(e2){ok=false}}const who=new Set(ev.map(e=>e.args.player));
+    box.innerHTML=(Number(r.bestGates)?'Best: <b>'+r.bestGates+' gates</b> by '+short(r.bestPlayer):'No solution yet. Be the first.')+(ok?'<br>Solved by '+who.size+' player(s), '+ev.length+' submission(s).':'<br>Player count is unavailable right now.');
+  }catch(e){box.textContent='Could not read the contract ('+String(e.shortMessage||e.message||'unknown error').slice(0,140)+'). Check that your wallet is on X Layer testnet (1952).'}
 }
 async function submitOC(){
   if(!acct&&!(await connectW()))return;
