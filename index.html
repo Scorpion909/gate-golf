@@ -41,6 +41,7 @@ button.alt{background:transparent;color:var(--ink);border:1px solid var(--line);
 ol{margin:0;padding-left:20px}li{margin:4px 0}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 #toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:8px;opacity:0;pointer-events:none;transition:opacity .2s;max-width:92vw}#toast.show{opacity:1}#oc{margin-bottom:16px;font-size:14px}
+a{color:var(--acc)}
 </style>
 </head>
 <body>
@@ -63,11 +64,11 @@ ol{margin:0;padding-left:20px}li{margin:4px 0}
   </section>
   <aside class="card">
     <h3>Onchain (X Layer testnet)</h3><div id="oc" class="note">Connect your wallet to read the contract.</div>
-    <h3>Best scores on this device</h3>
+    <h3>Your practice scores (this device only)</h3>
     <ol id="lb"></ol>
     <label for="nm">Your name (for the score)</label>
     <input id="nm" maxlength="20" placeholder="Anonymous">
-    <p class="note" style="margin-top:14px">Prototype. Scoring runs in your browser. Shared leaderboards, bounties and onchain checks are next.</p>
+    <p class="note" style="margin-top:14px">Practice scores stay on this device. The Onchain panel above reads the real best score from the contract on X Layer testnet.</p>
   </aside>
 </div>
 </div>
